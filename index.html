@@ -134,6 +134,12 @@
   .notice{background:var(--accent-strong);text-align:center;padding:10px;font-weight:700;position:relative;z-index:2}
   footer{color:#fff;font-size:16px;text-align:center;margin-top:28px}
   footer a{font-weight:700}
+  .guardian{display:inline-block;margin:0 auto 14px;font-size:16px;font-weight:700;background:rgba(0,0,0,.45);border-left:4px solid var(--accent);padding:8px 12px;border-radius:0 8px 8px 0;text-align:left}
+  .spin{display:inline-block;width:20px;height:20px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;margin-right:10px;animation:gira .8s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+  .copy{display:block;margin:6px auto 0;background:none;border:2px solid var(--line);color:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:16px;font-weight:700;min-height:44px;cursor:pointer}
+  .info-warn{font-size:17px;font-weight:700;color:var(--err);margin:10px 0 0}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -150,7 +156,8 @@
     <img class="logo" src="logo.png" alt="Escudo do Camboriú" onerror="this.remove()">
     <span class="tag">Camboriú · Categorias de base</span>
     <h1>Seu sonho<br>começa <em>aqui</em></h1>
-    <p class="lead">Você que tem o sonho de ser atleta e quer fazer parte da base do Camboriú: inscreva-se na avaliação.</p>
+    <p class="lead">Você que tem o sonho de ser atleta e quer fazer parte da base do Camboriú: participe da avaliação.</p>
+    <p class="guardian">A inscrição é feita pelo pai, mãe ou responsável legal.</p>
     <ul class="chips">
       <li>Inscrição gratuita</li>
       <li>Nascidos de 2012 a 2016</li>
@@ -185,7 +192,7 @@
   <section class="card" id="inscricao" aria-labelledby="t-form">
     <div id="formArea">
       <h2 id="t-form">Inscrição do atleta</h2>
-      <div class="progress" aria-hidden="true"><p id="stepLabel">Passo 1 de 4</p><div class="bar"><span id="stepBar"></span></div></div>
+      <div class="progress"><p id="stepLabel" role="status">Passo 1 de 4</p><div class="bar" aria-hidden="true"><span id="stepBar"></span></div></div>
       <div class="alert" id="alert" role="alert" hidden></div>
 
       <form id="form" method="post" action="#" novalidate>
@@ -212,6 +219,7 @@
             </fieldset>
             <p class="good" id="c-nasc" aria-live="polite" hidden></p>
             <p class="msg" id="e-nasc" hidden></p>
+            <p class="info-warn" id="w-nasc" aria-live="polite" hidden></p>
           </section>
 
           <!-- Passo 3 -->
@@ -230,7 +238,7 @@
               <li><span><small>Nascimento</small><b id="rNasc"></b></span><button type="button" data-goto="2">Alterar<span class="sr"> a data</span></button></li>
               <li><span><small>WhatsApp do responsável</small><b id="rTel"></b></span><button type="button" data-goto="3">Alterar<span class="sr"> o WhatsApp</span></button></li>
             </ul>
-            <p class="terms" id="terms">Ao tocar em <b>Confirmar inscrição</b>, declaro que sou pai, mãe ou responsável legal pelo atleta e autorizo o uso destes dados pela organização da avaliação do Camboriú apenas para organizar a avaliação e enviar avisos sobre ela, conforme o <a href="privacidade.html" target="_blank" rel="noopener noreferrer">Aviso de Privacidade</a>.</p>
+            <div class="terms" id="terms"><b>Autorização do responsável</b><br>Ao tocar em <b>Autorizar e confirmar</b>, declaro que sou pai, mãe ou responsável legal pelo atleta e autorizo o uso destes dados exclusivamente para organizar esta avaliação e receber informações sobre ela, conforme o <a href="privacidade.html" target="_blank" rel="noopener noreferrer">Aviso de Privacidade</a>.</div>
           </section>
 
           <div class="hp" aria-hidden="true"><label for="website">Não preencha</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
@@ -249,6 +257,7 @@
       <h2 id="t-ok" tabindex="-1">Inscrição confirmada!</h2>
       <p>A vaga do atleta está reservada.</p>
       <div class="proto"><small>Número da inscrição</small><b id="sProto"></b></div>
+      <button type="button" class="copy" id="copyProto">Copiar número</button>
       <div class="summary">
         <p><b>Atleta:</b> <span id="sNome"></span></p>
         <p><b>Categoria:</b> <span id="sCat"></span></p>
@@ -280,21 +289,29 @@
    ===================================================================== */
 const CONFIG = {
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbze7rRULDKMnNR-y6Xu2U_R1tTPoIVK6r-1posqhXv2PLx-NDJwRXaY4Fi8Huoydnok/exec",
-  DATA: "14 ou 15 de dezembro (a confirmar)",
+  DATA: "14 ou 15 de dezembro de 2026 (a confirmar)",
   HORARIO: "Será informado pelo WhatsApp",
   LOCAL: "R. Heitor Santos, Centro, Camboriú/SC, 88340-000",
   MAPA: "R. Heitor Santos, Centro, Camboriú - SC, 88340-000",
   ANOS: [2012, 2013, 2014, 2015, 2016],
   LIMITE: 50,
-  VERSAO_CONSENTIMENTO: "2026-12-v1",
+  VERSAO_CONSENTIMENTO: "2026-12-v2",
+  METODO_CONSENTIMENTO: "BOTAO_AUTORIZAR",
   TIMEOUT_MS: 25000,
+  TIMEOUT_GET_MS: 8000,
 };
 /* ===================================================================== */
 
 const $ = (id) => document.getElementById(id);
 const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const DDDS = [11,12,13,14,15,16,17,18,19,21,22,24,27,28,31,32,33,34,35,37,38,41,42,43,44,45,46,47,48,49,51,53,54,55,
+  61,62,63,64,65,66,67,68,69,71,73,74,75,77,79,81,82,83,84,85,86,87,88,89,91,92,93,94,95,96,97,98,99];
 const TOTAL = 4;
-let step = 1, vagasAtuais = null, requestId = null, lastSig = null, enviando = false;
+const TXT_CONFIRMAR = "Autorizar e confirmar";
+// Respostas do servidor que encerram a tentativa (não adianta reenviar a mesma)
+const CODIGOS_DEFINITIVOS = ["INSCRICAO_INATIVA", "DUPLICADO", "REVISAO_MANUAL", "ESGOTADO", "ENCERRADO", "REQUEST_ID_CONFLITO"];
+
+let step = 1, vagasAtuais = null, enviando = false, inscricoesAbertas = true, telEnviado = "";
 
 /* ---------- textos fixos ---------- */
 $("fData").textContent = $("sData").textContent = CONFIG.DATA;
@@ -307,6 +324,32 @@ function opt(sel, value, text) { const o = document.createElement("option"); o.v
 opt($("dia"), "", "Dia"); for (let d = 1; d <= 31; d++) opt($("dia"), d, String(d).padStart(2, "0"));
 opt($("mes"), "", "Mês"); MESES.forEach((m, i) => opt($("mes"), i + 1, m));
 opt($("ano"), "", "Ano"); CONFIG.ANOS.forEach((a) => opt($("ano"), a, a));
+
+/* ---------- tentativa pendente (sobrevive a recarregar a página) ----------
+   Guarda só o ID da tentativa e um hash dos dados, nunca os dados em texto. */
+const CHAVE_PENDENTE = "avaliacao_pendente";
+let pendenteMemoria = null;
+function lerPendente() {
+  try { const j = JSON.parse(sessionStorage.getItem(CHAVE_PENDENTE) || "null"); if (j && j.id && j.h) return j; } catch (e) {}
+  return pendenteMemoria;
+}
+function gravarPendente(p) {
+  pendenteMemoria = p;
+  try { p ? sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify(p)) : sessionStorage.removeItem(CHAVE_PENDENTE); } catch (e) {}
+}
+async function hashDados(texto) {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) {
+    let h = 2166136261; for (let i = 0; i < texto.length; i++) { h ^= texto.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return "f" + (h >>> 0).toString(16);
+  }
+}
+function novoId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 /* ---------- vagas ---------- */
 function renderCats(vagas) {
@@ -327,30 +370,42 @@ function renderCats(vagas) {
   }
   $("catsNote").hidden = vagas === undefined || !algumInvalido;
   vagasAtuais = vagas && !algumInvalido ? vagas : null;
+  atualizaPreviaData();
 }
 
-let ultimaConsulta = 0;
+let ultimaConsulta = 0, consultaId = 0;
 async function loadVagas() {
+  const id = ++consultaId;
   ultimaConsulta = Date.now();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_GET_MS);
   try {
-    const r = await fetch(CONFIG.SCRIPT_URL, { cache: "no-store" });
+    const r = await fetch(CONFIG.SCRIPT_URL, { cache: "no-store", signal: ctrl.signal });
     const j = await r.json();
-    if (!j.ok) throw new Error();
-    renderCats(j.vagas);
-    if (j.aberto === false) fechar("O período de inscrições terminou. Obrigado pelo interesse!");
+    if (id !== consultaId) return; // resposta velha: ignora
+    if (!r.ok || !j || j.ok !== true || typeof j.aberto !== "boolean") throw new Error("get");
+    renderCats(j.vagas ?? null);
+    atualizarAbertura(j.aberto);
   } catch (e) {
-    renderCats(null);
+    if (id === consultaId) renderCats(null);
+  } finally {
+    clearTimeout(timer);
   }
 }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && Date.now() - ultimaConsulta > 30000) loadVagas();
 });
 
-function fechar(msg) {
-  $("formArea").hidden = true;
-  $("success").hidden = true;
-  $("closed").hidden = false;
-  $("closedMsg").textContent = msg;
+/* ---------- abertura / encerramento ----------
+   Três estados independentes: inscrições abertas?, tentativa pendente?, inscrição já confirmada?
+   Uma confirmação já exibida nunca é escondida. */
+function atualizarAbertura(aberto, msg) {
+  inscricoesAbertas = aberto;
+  $("closedMsg").textContent = msg || "O período de inscrições terminou. Obrigado pelo interesse!";
+  if (!$("success").hidden) { $("again").hidden = !aberto; $("closed").hidden = true; return; }
+  if (!aberto && (enviando || lerPendente())) return; // deixa recuperar a tentativa pendente
+  $("formArea").hidden = !aberto;
+  $("closed").hidden = aberto;
 }
 
 /* ---------- validação ---------- */
@@ -373,6 +428,7 @@ function telNormalizado() {
   let t = $("telefone").value.replace(/\D/g, "");
   if ((t.length === 12 || t.length === 13) && t.startsWith("55")) t = t.slice(2);
   if (!/^[1-9]{2}(?:9\d{8}|[2-5]\d{7})$/.test(t)) return null;
+  if (!DDDS.includes(Number(t.slice(0, 2)))) return null;
   if (/^(\d)\1+$/.test(t.slice(3))) return null;
   return t;
 }
@@ -387,15 +443,17 @@ function marca(el, msgEl, erro) {
   if (erro && typeof erro === "string") msgEl.textContent = erro;
 }
 
+/** Vagas no passo 2 são só informativas: quem decide é o servidor (assim uma tentativa pendente sempre pode ser reenviada). */
 function atualizaPreviaData() {
   const r = dataEscolhida();
-  const c = $("c-nasc");
-  if (r.erro || !$("dia").value || !$("mes").value || !$("ano").value) { c.hidden = true; return; }
+  const c = $("c-nasc"), w = $("w-nasc");
+  if (r.erro || !$("dia").value || !$("mes").value || !$("ano").value) { c.hidden = true; w.hidden = true; return; }
   marca([$("dia"), $("mes"), $("ano")], $("e-nasc"), false);
   const v = vagasAtuais ? vagasAtuais[r.ano] : null;
-  c.textContent = `✓ Categoria ${r.ano}` + (v === 0 ? "" : v ? ` · ${v} ${v === 1 ? "vaga" : "vagas"}` : "");
-  c.hidden = v === 0;
-  if (v === 0) marca([$("ano")], $("e-nasc"), `As vagas da categoria ${r.ano} esgotaram.`);
+  c.textContent = `✓ Categoria ${r.ano}` + (v ? ` · ${v} ${v === 1 ? "vaga" : "vagas"}` : "");
+  c.hidden = false;
+  w.textContent = v === 0 ? `As vagas da categoria ${r.ano} parecem esgotadas. Se você já tinha tentado se inscrever, continue: vamos conferir.` : "";
+  w.hidden = v !== 0;
 }
 ["dia", "mes", "ano"].forEach((id) => $(id).addEventListener("change", atualizaPreviaData));
 $("nome").addEventListener("input", () => { if (nomeValido(nomeLimpo())) marca($("nome"), $("e-nome"), false); });
@@ -411,7 +469,6 @@ function validaPasso(n) {
   if (n === 2) {
     const r = dataEscolhida();
     if (r.erro) { marca([$("dia"), $("mes"), $("ano")], $("e-nasc"), r.erro); $(!$("dia").value ? "dia" : !$("mes").value ? "mes" : !$("ano").value ? "ano" : "dia").focus(); return false; }
-    if (vagasAtuais && vagasAtuais[r.ano] === 0) { marca([$("ano")], $("e-nasc"), `As vagas da categoria ${r.ano} esgotaram.`); $("ano").focus(); return false; }
     marca([$("dia"), $("mes"), $("ano")], $("e-nasc"), false);
     return true;
   }
@@ -427,12 +484,14 @@ function validaPasso(n) {
 
 /* ---------- navegação entre passos ---------- */
 function irPara(n, foco = true) {
+  if (enviando) return;
   step = n;
   document.querySelectorAll(".step").forEach((s) => (s.hidden = Number(s.dataset.step) !== n));
   $("stepLabel").textContent = `Passo ${n} de ${TOTAL}`;
   $("stepBar").style.width = `${(n / TOTAL) * 100}%`;
   $("btnBack").hidden = n === 1;
-  $("btnNext").textContent = n === TOTAL ? "Confirmar inscrição" : "Continuar";
+  $("btnNext").textContent = n === TOTAL ? TXT_CONFIRMAR : "Continuar";
+  if (n === TOTAL) $("btnNext").setAttribute("aria-describedby", "terms"); else $("btnNext").removeAttribute("aria-describedby");
   esconderAlerta();
   if (n === 4) {
     const d = dataEscolhida();
@@ -442,8 +501,7 @@ function irPara(n, foco = true) {
   }
   if (foco) {
     const alvo = { 1: "nome", 2: "dia", 3: "telefone", 4: "t-rev" }[n];
-    const el = $(alvo);
-    el.focus({ preventScroll: true });
+    $(alvo).focus({ preventScroll: true });
     $("inscricao").scrollIntoView({ block: "start" });
   }
 }
@@ -453,12 +511,21 @@ $("btnBack").addEventListener("click", () => irPara(Math.max(1, step - 1)));
 function mostrarAlerta(msg) { const a = $("alert"); a.textContent = msg; a.hidden = false; }
 function esconderAlerta() { $("alert").hidden = true; $("alert").textContent = ""; }
 
-/* ---------- envio ---------- */
-function novoId() {
-  if (crypto.randomUUID) return crypto.randomUUID();
-  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+/** Durante o envio nada pode mudar: nem os campos, nem Voltar, nem Alterar. */
+function bloquearFormulario(bloquear) {
+  $("formFields").disabled = bloquear;
+  $("form").setAttribute("aria-busy", String(bloquear));
+  const btn = $("btnNext");
+  if (bloquear) {
+    btn.replaceChildren();
+    const s = document.createElement("span"); s.className = "spin"; s.setAttribute("aria-hidden", "true");
+    btn.append(s, "Enviando...");
+  } else {
+    btn.textContent = step === TOTAL ? TXT_CONFIRMAR : "Continuar";
+  }
 }
 
+/* ---------- envio ---------- */
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (enviando) return;
@@ -468,21 +535,24 @@ $("form").addEventListener("submit", async (e) => {
   for (const n of [1, 2, 3]) if (!validaPasso(n)) { irPara(n); validaPasso(n); return; }
 
   const nome = nomeLimpo(), nasc = dataEscolhida(), tel = telNormalizado();
-  const sig = [nome, nasc.iso, tel].join("|");
-  if (sig !== lastSig) { requestId = novoId(); lastSig = sig; } // mesma tentativa = mesmo ID (reenvio seguro)
+  enviando = true;
+  bloquearFormulario(true);
+  esconderAlerta();
+
+  // mesma tentativa (mesmos dados) = mesmo ID, inclusive depois de recarregar a página
+  const h = await hashDados([nome.normalize("NFC"), nasc.iso, tel].join("|"));
+  let pend = lerPendente();
+  if (!pend || pend.h !== h) { pend = { id: novoId(), h }; gravarPendente(pend); }
 
   const payload = {
     nome, nascimento: nasc.iso, telefone: tel, website: $("website").value,
-    consentimento: true, versaoConsentimento: CONFIG.VERSAO_CONSENTIMENTO, requestId,
+    consentimento: true, versaoConsentimento: CONFIG.VERSAO_CONSENTIMENTO,
+    metodoConsentimento: CONFIG.METODO_CONSENTIMENTO, requestId: pend.id,
   };
-
-  enviando = true;
-  const btn = $("btnNext");
-  btn.disabled = true; btn.textContent = "Enviando...";
-  esconderAlerta();
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_MS);
+  let sucesso = false;
   try {
     const r = await fetch(CONFIG.SCRIPT_URL, {
       method: "POST",
@@ -491,39 +561,55 @@ $("form").addEventListener("submit", async (e) => {
       signal: ctrl.signal,
     });
     const res = await r.json();
-    if (res && res.vagas) renderCats(res.vagas);
-    if (res && res.aberto === false) { fechar(res.error || "As inscrições estão encerradas."); return; }
+    if (res && res.vagas) { consultaId++; renderCats(res.vagas); } // invalida GETs antigos ainda pendentes
+
     const valido = res && res.ok === true && res.categoria === nasc.ano &&
       typeof res.protocolo === "string" && new RegExp(`^${nasc.ano}-\\d{3,}$`).test(res.protocolo);
-    if (!valido) throw new Error((res && res.error) || "Não foi possível confirmar a inscrição. Toque em Confirmar de novo.");
 
+    if (!valido) {
+      if (res && CODIGOS_DEFINITIVOS.includes(res.code)) gravarPendente(null);
+      if (res && res.code === "ENCERRADO") { enviando = false; atualizarAbertura(false, res.error); return; }
+      throw new Error((res && res.error) || "Não foi possível confirmar a inscrição. Toque em Autorizar e confirmar de novo.");
+    }
+
+    gravarPendente(null);
+    sucesso = true;
+    telEnviado = tel;
     $("sProto").textContent = res.protocolo;
     $("sNome").textContent = nome;
     $("sCat").textContent = String(res.categoria);
+    $("copyProto").textContent = "Copiar número";
+    $("again").hidden = !inscricoesAbertas;
     $("formArea").hidden = true;
+    $("closed").hidden = true;
     $("success").hidden = false;
     $("inscricao").scrollIntoView({ block: "start" });
     $("t-ok").focus({ preventScroll: true });
-    requestId = null; lastSig = null;
   } catch (err) {
     const rede = err.name === "AbortError" || /fetch|network|json|load/i.test(err.message);
     mostrarAlerta(rede
-      ? "Não tivemos resposta. Verifique a internet e toque em Confirmar inscrição de novo. A inscrição não vai duplicar."
+      ? "Não tivemos resposta. Verifique a internet e toque em Autorizar e confirmar de novo. A inscrição não vai duplicar."
       : err.message);
     $("alert").scrollIntoView({ block: "center" });
   } finally {
     clearTimeout(timer);
     enviando = false;
-    btn.disabled = false;
-    btn.textContent = step === TOTAL ? "Confirmar inscrição" : "Continuar";
+    bloquearFormulario(false);
+    if (!sucesso && !inscricoesAbertas && !lerPendente()) atualizarAbertura(false);
   }
 });
 
+$("copyProto").addEventListener("click", async () => {
+  const txt = $("sProto").textContent;
+  try { await navigator.clipboard.writeText(txt); $("copyProto").textContent = "Número copiado ✓"; }
+  catch (e) { $("copyProto").textContent = "Anote: " + txt; }
+});
+
 $("again").addEventListener("click", () => {
-  const telMantido = $("telefone").value; // irmão: mesmo responsável
+  if (!inscricoesAbertas) { atualizarAbertura(false); return; }
   $("form").reset();
-  $("telefone").value = telMantido;
-  $("c-nasc").hidden = true;
+  $("telefone").value = telEnviado ? telFormatado(telEnviado) : ""; // irmão: mesmo responsável
+  $("c-nasc").hidden = true; $("w-nasc").hidden = true;
   ["nome", "dia", "mes", "ano", "telefone"].forEach((id) => $(id).removeAttribute("aria-invalid"));
   $("success").hidden = true;
   $("formArea").hidden = false;
@@ -533,7 +619,10 @@ $("again").addEventListener("click", () => {
 /* ---------- início ---------- */
 irPara(1, false);
 if (!CONFIG.SCRIPT_URL) {
-  fechar("As inscrições estão temporariamente indisponíveis.");
+  inscricoesAbertas = false;
+  $("formArea").hidden = true;
+  $("closed").hidden = false;
+  $("closedMsg").textContent = "As inscrições estão temporariamente indisponíveis.";
 } else {
   $("formFields").disabled = false;
   renderCats(undefined);
