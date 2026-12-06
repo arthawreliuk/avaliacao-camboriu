@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avaliação Base Camboriú: Inscrição</title>
+<meta name="description" content="Avaliação para a base do Camboriú. Nascidos de 2012 a 2016. 50 vagas por categoria.">
+<meta property="og:title" content="Avaliação Base Camboriú">
+<meta property="og:description" content="Nascidos de 2012 a 2016 · 50 vagas por categoria · Inscreva-se">
+<meta name="theme-color" content="#2a1510">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+  /* ====== Troque as cores aqui para as cores do clube ====== */
+  :root{
+    --bg:#1a1614;        /* preto do escudo */
+    --bg-top:#2a1510;    /* topo do degradê (marrom escuro) */
+    --bg-bottom:#d9633f; /* base do degradê (laranja) */
+    --card:#1e1a18;
+    --line:#3a2f2a;
+    --text:#ffffff;
+    --muted:#c9b8b0;
+    --accent:#e8622f;    /* laranja Camboriú */
+    --accent-ink:#ffffff;
+    --ok:#22c55e;
+    --err:#ff6b5b;
+    --radius:14px;
+    --display:"Anton","Bebas Neue","Impact","Arial Narrow Bold",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(180deg,var(--bg-top) 0%,#7a3420 45%,var(--bg-bottom) 100%) fixed;
+    color:var(--text);line-height:1.5;min-height:100vh;position:relative;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* texto gigante ao fundo, como nas artes do clube */
+  .bgtype{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    font-family:var(--display);text-transform:uppercase;line-height:.9;font-size:28vh;letter-spacing:-.01em;white-space:nowrap}
+  .bgtype span{display:block}
+  .bgtype .o{color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.08)}
+  .bgtype .f{color:rgba(255,255,255,.10)}
+  .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:24px 18px 48px}
+  header{padding:12px 0 20px}
+  .logo{height:96px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45));display:block;margin-bottom:16px}
+  .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--accent);padding:4px 10px;border-radius:4px;margin-bottom:8px}
+  h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,13vw,64px);line-height:.95;margin:0 0 14px;text-transform:uppercase;letter-spacing:.005em}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{color:var(--muted);margin:0 0 18px;font-size:16px}
+  .facts{display:grid;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+  .facts li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+  .facts b{color:var(--text)}
+  .ico{width:22px;flex:none;text-align:center}
+  .donation{background:rgba(0,0,0,.35);border:1px solid rgba(232,98,47,.6);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:22px}
+  .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:24px}
+  .cat{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 4px;text-align:center}
+  .cat .y{font-family:var(--display);font-size:20px;line-height:1.1}
+  .cat .v{font-size:11px;color:var(--muted)}
+  .cat.full{opacity:.45}
+  .cat.full .v{color:var(--err)}
+  .card{background:var(--card);border:3px solid var(--accent);outline:3px solid var(--bg);border-radius:var(--radius);padding:22px 18px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+  .card h2{margin:0 0 16px;font-family:var(--display);font-weight:400;font-size:30px;text-transform:uppercase;letter-spacing:.01em}
+  label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+  .field{margin-bottom:16px}
+  input[type=text],input[type=tel]{
+    width:100%;font:inherit;font-size:16px;color:var(--text);
+    background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;
+    outline:none;transition:border-color .15s;
+  }
+  input:focus{border-color:var(--accent)}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .field.invalid input{border-color:var(--err)}
+  .field .msg{display:none;font-size:12px;color:var(--err);margin-top:4px}
+  .field.invalid .msg{display:block}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:4px 0 18px;font-weight:400}
+  .check input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+  button{
+    width:100%;font:inherit;font-size:17px;font-weight:800;letter-spacing:.02em;
+    background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:16px;cursor:pointer;
+    text-transform:uppercase;
+  }
+  button:disabled{opacity:.6;cursor:wait}
+  .alert{display:none;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+  .alert.err{display:block;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .success{display:none;text-align:center}
+  .success .big{font-size:52px;line-height:1}
+  .success h2{margin:10px 0 6px}
+  .success p{color:var(--muted);margin:0 0 10px}
+  .badge{display:inline-block;background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-size:20px;border-radius:999px;padding:6px 14px;margin:6px 0 14px}
+  .demo{position:relative;z-index:2;font-size:12px;color:#fff;background:var(--accent);text-align:center;padding:6px;font-weight:700}
+  footer{color:rgba(255,255,255,.8);font-size:12px;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div id="demoBar" class="demo" hidden>MODO DE TESTE: inscrições não estão sendo salvas (configure a SCRIPT_URL)</div>
+
+<div class="bgtype" aria-hidden="true">
+  <span class="o">Camboriú</span><span class="o">Avaliação</span><span class="f">Base</span><span class="f">Camboriú</span>
+</div>
+
+<div class="wrap">
+  <header>
+    <!-- Escudo oficial: salve como logo.png na mesma pasta (se não existir, some sozinho) -->
+    <img class="logo" src="logo.png" alt="Camboriú" onerror="this.remove()">
+    <span class="tag">Avaliação · Base Camboriú</span>
+    <h1>Seu sonho<br>começa <em>aqui</em></h1>
+    <p class="lead">Você que tem o sonho de ser atleta e quer fazer parte da base do Camboriú: faça sua inscrição para a avaliação.</p>
+
+    <ul class="facts">
+      <li><span class="ico">📅</span><span><b id="fData"></b></span></li>
+      <li><span class="ico">📍</span><span id="fLocal"></span></li>
+      <li><span class="ico">👦</span><span>Nascidos em <b>2012, 2013, 2014, 2015 e 2016</b></span></li>
+      <li><span class="ico">🎯</span><span>Apenas <b id="fLimite"></b> vagas por categoria</span></li>
+    </ul>
+
+    <div class="donation">💛 <b>Inscrição solidária:</b> não paga nada. No dia da avaliação, traga <b>2 kg de alimento não perecível + 1 brinquedo</b>.</div>
+
+    <div class="cats" id="cats"></div>
+  </header>
+
+  <section class="card" id="formCard">
+    <h2>Inscrição</h2>
+    <div class="alert" id="alert"></div>
+    <form id="form" novalidate>
+      <div class="field" id="f-nome">
+        <label for="nome">Nome completo do atleta</label>
+        <input id="nome" name="nome" type="text" autocomplete="name" placeholder="Ex.: João Pedro da Silva" required>
+        <div class="msg">Digite nome e sobrenome.</div>
+      </div>
+
+      <div class="field" id="f-nasc">
+        <label for="nascimento">Data de nascimento</label>
+        <input id="nascimento" name="nascimento" type="text" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" required>
+        <div class="msg">Data inválida. Só nascidos de 2012 a 2016.</div>
+      </div>
+
+      <div class="field" id="f-tel">
+        <label for="telefone">Telefone / WhatsApp do responsável</label>
+        <input id="telefone" name="telefone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(47) 99999-9999" maxlength="15" required>
+        <div class="msg">Digite o telefone com DDD.</div>
+      </div>
+
+      <!-- anti-robô: humanos não veem este campo -->
+      <div class="hp" aria-hidden="true"><input type="text" name="website" id="website" tabindex="-1" autocomplete="off"></div>
+
+      <label class="check">
+        <input type="checkbox" id="consent" required>
+        <span>Sou o responsável legal pelo atleta e autorizo o uso destes dados apenas para a organização da avaliação.</span>
+      </label>
+
+      <button type="submit" id="btn">Quero participar</button>
+    </form>
+  </section>
+
+  <section class="card success" id="successCard">
+    <div class="big">✅</div>
+    <h2>Inscrição confirmada!</h2>
+    <div class="badge" id="sCat"></div>
+    <p id="sNome"></p>
+    <p>No dia, chegue com antecedência e não esqueça: <b>2 kg de alimento não perecível + 1 brinquedo</b>.</p>
+    <p>Qualquer novidade, vamos avisar pelo WhatsApp informado.</p>
+  </section>
+
+  <footer>Dúvidas? Fale com a organização.</footer>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO: edite só aqui
+   ===================================================================== */
+const CONFIG = {
+  // URL do Apps Script (Implantar > App da Web). Vazio = modo de teste.
+  SCRIPT_URL: "",
+  DATA: "14/12 (confirmar)",
+  LOCAL: "Local a confirmar",
+  ANOS: [2012, 2013, 2014, 2015, 2016],
+  LIMITE: 50,
+};
+/* ===================================================================== */
+
+const $ = (id) => document.getElementById(id);
+const DEMO = !CONFIG.SCRIPT_URL;
+if (DEMO) $("demoBar").hidden = false;
+
+$("fData").textContent = CONFIG.DATA;
+$("fLocal").textContent = CONFIG.LOCAL;
+$("fLimite").textContent = CONFIG.LIMITE;
+
+function renderCats(vagas) {
+  $("cats").innerHTML = CONFIG.ANOS.map((a) => {
+    const v = vagas ? vagas[a] : null;
+    const full = v === 0;
+    const txt = v == null ? `${CONFIG.LIMITE} vagas` : full ? "esgotado" : `${v} vaga${v === 1 ? "" : "s"}`;
+    return `<div class="cat${full ? " full" : ""}"><div class="y">${a}</div><div class="v">${txt}</div></div>`;
+  }).join("");
+}
+renderCats(null);
+
+async function loadVagas() {
+  if (DEMO) return;
+  try {
+    const r = await fetch(CONFIG.SCRIPT_URL);
+    const j = await r.json();
+    if (j.ok) renderCats(j.vagas);
+  } catch (e) { /* mantém o padrão */ }
+}
+loadVagas();
+
+// máscaras
+$("nascimento").addEventListener("input", (e) => {
+  let d = e.target.value.replace(/\D/g, "").slice(0, 8);
+  if (d.length > 4) d = d.slice(0, 2) + "/" + d.slice(2, 4) + "/" + d.slice(4);
+  else if (d.length > 2) d = d.slice(0, 2) + "/" + d.slice(2);
+  e.target.value = d;
+});
+$("telefone").addEventListener("input", (e) => {
+  let d = e.target.value.replace(/\D/g, "").slice(0, 11);
+  if (d.length > 10) d = `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  else if (d.length > 6) d = `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  else if (d.length > 2) d = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  else if (d.length > 0) d = `(${d}`;
+  e.target.value = d;
+});
+
+function parseData(s) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);
+  if (!m) return null;
+  const [_, dd, mm, yy] = m.map(Number);
+  const dt = new Date(yy, mm - 1, dd);
+  if (dt.getFullYear() !== yy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) return null;
+  return { iso: `${yy}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`, ano: yy };
+}
+
+function setInvalid(id, bad) { $(id).classList.toggle("invalid", bad); return !bad; }
+function showError(msg) { const a = $("alert"); a.className = "alert err"; a.textContent = msg; a.scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("alert").className = "alert";
+
+  const nome = $("nome").value.trim().replace(/\s+/g, " ");
+  const nasc = parseData($("nascimento").value);
+  const tel = $("telefone").value.replace(/\D/g, "");
+
+  let ok = true;
+  ok = setInvalid("f-nome", nome.split(" ").length < 2 || nome.length < 5) && ok;
+  ok = setInvalid("f-nasc", !nasc || !CONFIG.ANOS.includes(nasc.ano)) && ok;
+  ok = setInvalid("f-tel", tel.length < 10) && ok;
+  if (!ok) return showError("Confira os campos destacados.");
+  if (!$("consent").checked) return showError("Marque a autorização do responsável para continuar.");
+
+  const btn = $("btn");
+  btn.disabled = true; btn.textContent = "Enviando...";
+
+  const payload = { nome, nascimento: nasc.iso, telefone: tel, website: $("website").value };
+
+  try {
+    let res;
+    if (DEMO) {
+      await new Promise((r) => setTimeout(r, 600));
+      res = { ok: true, categoria: nasc.ano };
+    } else {
+      // text/plain evita o preflight de CORS do Apps Script
+      const r = await fetch(CONFIG.SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+      });
+      res = await r.json();
+    }
+
+    if (!res.ok) {
+      if (res.vagas) renderCats(res.vagas);
+      throw new Error(res.error || "Não foi possível concluir a inscrição.");
+    }
+
+    $("sCat").textContent = `Categoria ${res.categoria}`;
+    $("sNome").textContent = nome;
+    $("formCard").style.display = "none";
+    $("successCard").style.display = "block";
+    $("successCard").scrollIntoView({ behavior: "smooth", block: "center" });
+    loadVagas();
+  } catch (err) {
+    showError(err.message && !/fetch|network/i.test(err.message)
+      ? err.message
+      : "Falha de conexão. Verifique a internet e tente de novo.");
+  } finally {
+    btn.disabled = false; btn.textContent = "Quero participar";
+  }
+});
+</script>
+</body>
+</html>
