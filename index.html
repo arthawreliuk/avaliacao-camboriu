@@ -144,6 +144,12 @@
   @media (prefers-reduced-motion:reduce){.spin{animation:none}}
   .copy{display:block;margin:6px auto 0;background:none;border:2px solid var(--line);color:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:16px;font-weight:700;min-height:44px;cursor:pointer}
   .info-warn{font-size:17px;font-weight:700;color:var(--err);margin:10px 0 0}
+  .hero h1{font-size:clamp(40px,12vw,64px);margin-bottom:10px}
+  .hero .lead{margin-bottom:0;font-size:18px;line-height:1.5}
+  .mais{margin-top:16px}
+  .vagas{margin-top:18px;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
+  .vagas summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center}
+  .vagas .cats{margin-top:8px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -160,37 +166,8 @@
     <img class="logo" src="logo.png" alt="Escudo do Camboriú" onerror="this.remove()">
     <span class="tag">Camboriú · Categorias de base</span>
     <h1>Seu sonho<br>começa <em>aqui</em></h1>
-    <p class="lead">Inscreva seu filho, ou o atleta sob sua responsabilidade, na avaliação para as categorias de base do Camboriú.</p>
-    <p class="guardian">A inscrição é feita pelo pai, mãe ou responsável legal.</p>
-    <ul class="chips">
-      <li>Inscrição gratuita</li>
-      <li>Nascidos de 2012 a 2016</li>
-      <li>50 vagas por categoria</li>
-    </ul>
-    <a class="btn" href="#inscricao">Quero inscrever um atleta</a>
+    <p class="lead">Nascidos de <b>2012 a 2016</b> · Gratuita<br>Feita pelo pai, mãe ou responsável</p>
   </header>
-
-  <section class="panel" aria-labelledby="t-info">
-    <h2 id="t-info">Informações</h2>
-    <dl class="info">
-      <div><dt><span class="ico" aria-hidden="true">📅</span>Data</dt><dd id="fData"></dd></div>
-      <div><dt><span class="ico" aria-hidden="true">⏰</span>Horário</dt><dd id="fHora"></dd></div>
-      <div><dt><span class="ico" aria-hidden="true">📍</span>Local</dt>
-        <dd><span id="fLocal"></span><br><a class="maplink" id="fMapa" target="_blank" rel="noopener noreferrer">Ver no mapa <span aria-hidden="true">↗</span></a></dd></div>
-      <div><dt><span class="ico" aria-hidden="true">⚽</span>Quem pode participar</dt><dd>Nascidos em 2012, 2013, 2014, 2015 e 2016</dd></div>
-    </dl>
-  </section>
-
-  <section class="donation" aria-labelledby="t-doa">
-    <strong id="t-doa">Inscrição gratuita e solidária</strong>
-    Não há taxa de inscrição. No dia da avaliação, o atleta leva <b>2 kg de alimento não perecível</b> e <b>1 brinquedo</b>.
-  </section>
-
-  <section class="panel" aria-labelledby="t-vagas">
-    <h2 id="t-vagas">Vagas por categoria</h2>
-    <ul class="cats" id="cats" aria-live="polite"></ul>
-    <p class="cats-note" id="catsNote" hidden>Não conseguimos consultar as vagas agora. Você pode tentar se inscrever; se der erro, tente de novo em alguns minutos.</p>
-  </section>
 
   <!-- ============ FORMULÁRIO PASSO A PASSO ============ -->
   <section class="card" id="inscricao" aria-labelledby="t-form">
@@ -284,6 +261,22 @@
       <p id="closedMsg">O período de inscrições terminou. Obrigado pelo interesse!</p>
       <button type="button" class="btn ghost" id="retryGet" hidden>Tentar de novo</button>
     </div>
+  </section>
+
+  <section class="panel mais" aria-labelledby="t-info">
+    <h2 id="t-info">Data e local</h2>
+    <dl class="info">
+      <div><dt><span class="ico" aria-hidden="true">📅</span>Data</dt><dd id="fData"></dd></div>
+      <div><dt><span class="ico" aria-hidden="true">⏰</span>Horário</dt><dd id="fHora"></dd></div>
+      <div><dt><span class="ico" aria-hidden="true">📍</span>Local</dt>
+        <dd><span id="fLocal"></span><br><a class="maplink" id="fMapa" target="_blank" rel="noopener noreferrer">Ver no mapa <span aria-hidden="true">↗</span></a></dd></div>
+      <div><dt><span class="ico" aria-hidden="true">🎁</span>Levar no dia</dt><dd>2 kg de alimento não perecível e 1 brinquedo</dd></div>
+    </dl>
+    <details class="vagas">
+      <summary>Vagas por categoria</summary>
+      <ul class="cats" id="cats" aria-live="polite"></ul>
+      <p class="cats-note" id="catsNote" hidden>Não conseguimos consultar as vagas agora. Você pode tentar se inscrever; se der erro, tente de novo em alguns minutos.</p>
+    </details>
   </section>
 
   <footer>
