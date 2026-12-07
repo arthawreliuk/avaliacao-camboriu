@@ -322,9 +322,10 @@ const TXT_CONFIRMAR = "Autorizar e confirmar";
 // Qualquer outra (OCUPADO, LIMITE, INDISPONIVEL, ERRO_INTERNO ou um código novo) mantém o mesmo ID para repetir.
 const CODIGOS_DEFINITIVOS = ["INVALIDO", "REQUEST_ID_CONFLITO", "INSCRICAO_INATIVA", "ENCERRADO", "REVISAO_NECESSARIA", "ESGOTADO"];
 const MSG_ENCERRADO = "O período de inscrições terminou. Obrigado pelo interesse!";
+const MSG_EM_BREVE = "As inscrições ainda não foram abertas. Volte quando a organização divulgar a abertura.";
 const MSG_INDISPONIVEL = "As inscrições estão temporariamente indisponíveis. Tente de novo em alguns minutos.";
 
-// estado: "ABERTO" | "ENCERRADO" | "INDISPONIVEL"
+// estado: "ABERTO" | "EM_BREVE" | "ENCERRADO" | "INDISPONIVEL"
 let step = 1, vagasAtuais = null, enviando = false, estado = "ABERTO", inscricoesAbertas = true, telEnviado = "";
 
 /* ---------- textos fixos ---------- */
@@ -412,7 +413,7 @@ async function loadVagas() {
     if (j && j.ok === false && j.code === "INDISPONIVEL") { renderCats(null); $("catsNote").hidden = true; atualizarAbertura("INDISPONIVEL"); return; }
     if (!r.ok || !j || j.ok !== true || typeof j.aberto !== "boolean") throw new Error("get");
     renderCats(j.vagas ?? null);
-    atualizarAbertura(j.aberto ? "ABERTO" : "ENCERRADO");
+    atualizarAbertura(j.aberto ? "ABERTO" : j.lancado === false ? "EM_BREVE" : "ENCERRADO");
   } catch (e) {
     if (id === consultaId) renderCats(null); // falha de conexão: não muda o estado
   } finally {
@@ -437,8 +438,9 @@ function atualizarAbertura(novoEstado, msg) {
   const aberto = estado === "ABERTO";
   inscricoesAbertas = aberto;
   const indisponivel = estado === "INDISPONIVEL";
-  $("closedTitle").textContent = indisponivel ? "Inscrições indisponíveis no momento" : "Inscrições encerradas";
-  $("closedMsg").textContent = msg || (indisponivel ? MSG_INDISPONIVEL : MSG_ENCERRADO);
+  const emBreve = estado === "EM_BREVE";
+  $("closedTitle").textContent = indisponivel ? "Inscrições indisponíveis no momento" : emBreve ? "Inscrições em breve" : "Inscrições encerradas";
+  $("closedMsg").textContent = msg || (indisponivel ? MSG_INDISPONIVEL : emBreve ? MSG_EM_BREVE : MSG_ENCERRADO);
   $("retryGet").hidden = !indisponivel;
   if (!$("success").hidden) {
     $("again").hidden = !aberto;
@@ -633,7 +635,7 @@ $("form").addEventListener("submit", async (e) => {
 
     if (res.vagas && typeof res.aberto === "boolean") consultaId++; // resposta mais nova que GETs pendentes
     if (res.vagas) renderCats(res.vagas);
-    if (typeof res.aberto === "boolean") { estado = res.aberto ? "ABERTO" : "ENCERRADO"; inscricoesAbertas = res.aberto; }
+    if (typeof res.aberto === "boolean") { estado = res.aberto ? "ABERTO" : res.lancado === false ? "EM_BREVE" : "ENCERRADO"; inscricoesAbertas = res.aberto; }
 
     const valido = res.ok === true && res.categoria === nasc.ano &&
       typeof res.protocolo === "string" && new RegExp(`^${nasc.ano}-\\d{3,}$`).test(res.protocolo);
@@ -641,7 +643,7 @@ $("form").addEventListener("submit", async (e) => {
     if (!valido) {
       // só os códigos definitivos garantem que nada foi gravado com este ID: aí a tentativa termina
       if (res.ok === false && CODIGOS_DEFINITIVOS.includes(res.code)) gravarPendente(null);
-      if (res.code === "ENCERRADO") { estado = "ENCERRADO"; inscricoesAbertas = false; return; }
+      if (res.code === "ENCERRADO") { estado = res.lancado === false ? "EM_BREVE" : "ENCERRADO"; inscricoesAbertas = false; return; }
       throw new Error(res.error || "Não foi possível confirmar a inscrição. Toque em Autorizar e confirmar de novo.");
     }
 
