@@ -189,7 +189,7 @@
   <section class="panel" aria-labelledby="t-vagas">
     <h2 id="t-vagas">Vagas por categoria</h2>
     <ul class="cats" id="cats" aria-live="polite"></ul>
-    <p class="cats-note" id="catsNote" hidden>Não conseguimos consultar as vagas agora. A inscrição continua funcionando.</p>
+    <p class="cats-note" id="catsNote" hidden>Não conseguimos consultar as vagas agora. Você pode tentar se inscrever; se der erro, tente de novo em alguns minutos.</p>
   </section>
 
   <!-- ============ FORMULÁRIO PASSO A PASSO ============ -->
@@ -262,8 +262,8 @@
     <!-- Confirmação -->
     <div class="success" id="success" hidden>
       <div class="big" aria-hidden="true">✅</div>
-      <h2 id="t-ok" tabindex="-1">Inscrição confirmada!</h2>
-      <p>A vaga do atleta está reservada.</p>
+      <h2 id="t-ok" tabindex="-1">Inscrição recebida!</h2>
+      <p>A vaga do atleta está <b>reservada provisoriamente</b>. A organização vai chamar no WhatsApp informado para confirmar a autorização do responsável. <b>Responda à mensagem para garantir a vaga.</b></p>
       <div class="proto"><small>Número da inscrição</small><b id="sProto"></b></div>
       <button type="button" class="copy" id="copyProto">Copiar número</button>
       <div class="summary">
@@ -280,8 +280,9 @@
 
     <!-- Encerrado / indisponível -->
     <div id="closed" hidden>
-      <h2>Inscrições encerradas</h2>
+      <h2 id="closedTitle">Inscrições encerradas</h2>
       <p id="closedMsg">O período de inscrições terminou. Obrigado pelo interesse!</p>
+      <button type="button" class="btn ghost" id="retryGet" hidden>Tentar de novo</button>
     </div>
   </section>
 
@@ -317,10 +318,14 @@ const DDDS = [11,12,13,14,15,16,17,18,19,21,22,24,27,28,31,32,33,34,35,37,38,41,
   61,62,63,64,65,66,67,68,69,71,73,74,75,77,79,81,82,83,84,85,86,87,88,89,91,92,93,94,95,96,97,98,99];
 const TOTAL = 4;
 const TXT_CONFIRMAR = "Autorizar e confirmar";
-// Respostas do servidor em que vale repetir a MESMA tentativa (mesmo ID). Qualquer outra resposta do servidor encerra a tentativa.
-const CODIGOS_REPETIR = ["OCUPADO", "LIMITE", "INDISPONIVEL", "ERRO_INTERNO"];
+// Respostas em que o servidor garante que nada foi gravado com este ID: só elas encerram a tentativa.
+// Qualquer outra (OCUPADO, LIMITE, INDISPONIVEL, ERRO_INTERNO ou um código novo) mantém o mesmo ID para repetir.
+const CODIGOS_DEFINITIVOS = ["INVALIDO", "REQUEST_ID_CONFLITO", "INSCRICAO_INATIVA", "ENCERRADO", "REVISAO_NECESSARIA", "ESGOTADO"];
+const MSG_ENCERRADO = "O período de inscrições terminou. Obrigado pelo interesse!";
+const MSG_INDISPONIVEL = "As inscrições estão temporariamente indisponíveis. Tente de novo em alguns minutos.";
 
-let step = 1, vagasAtuais = null, enviando = false, inscricoesAbertas = true, telEnviado = "";
+// estado: "ABERTO" | "ENCERRADO" | "INDISPONIVEL"
+let step = 1, vagasAtuais = null, enviando = false, estado = "ABERTO", inscricoesAbertas = true, telEnviado = "";
 
 /* ---------- textos fixos ---------- */
 $("fData").textContent = $("sData").textContent = CONFIG.DATA;
@@ -338,11 +343,13 @@ opt($("ano"), "", "Ano"); CONFIG.ANOS.forEach((a) => opt($("ano"), a, a));
    Guarda só o ID da tentativa e um hash dos dados, nunca os dados em texto.
    Uma tentativa de resultado desconhecido nunca é substituída em silêncio. */
 const CHAVE_PENDENTE = "avaliacao_pendente";
-let pendenteMemoria = null;
-function lerPendente() {
+// Lida uma vez ao abrir a página; depois disso a memória é a fonte de verdade (se apagar do
+// sessionStorage falhar, uma tentativa já descartada não volta).
+let pendenteMemoria = (() => {
   try { const j = JSON.parse(sessionStorage.getItem(CHAVE_PENDENTE) || "null"); if (j && j.id && j.h) return j; } catch (e) {}
-  return pendenteMemoria;
-}
+  return null;
+})();
+function lerPendente() { return pendenteMemoria; }
 function gravarPendente(p) {
   pendenteMemoria = p;
   try { p ? sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify(p)) : sessionStorage.removeItem(CHAVE_PENDENTE); } catch (e) {}
@@ -402,17 +409,18 @@ async function loadVagas() {
     const r = await fetch(CONFIG.SCRIPT_URL, { cache: "no-store", signal: ctrl.signal });
     const j = await r.json();
     if (id !== consultaId) return; // resposta velha: ignora
+    if (j && j.ok === false && j.code === "INDISPONIVEL") { renderCats(null); $("catsNote").hidden = true; atualizarAbertura("INDISPONIVEL"); return; }
     if (!r.ok || !j || j.ok !== true || typeof j.aberto !== "boolean") throw new Error("get");
     renderCats(j.vagas ?? null);
-    atualizarAbertura(j.aberto);
+    atualizarAbertura(j.aberto ? "ABERTO" : "ENCERRADO");
   } catch (e) {
-    if (id === consultaId) renderCats(null);
+    if (id === consultaId) renderCats(null); // falha de conexão: não muda o estado
   } finally {
     clearTimeout(timer);
   }
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && Date.now() - ultimaConsulta > 30000) loadVagas();
+  if (document.visibilityState === "visible" && !enviando && Date.now() - ultimaConsulta > 30000) loadVagas();
 });
 // página aberta e visível: confere vagas e abertura de tempos em tempos
 setInterval(() => {
@@ -421,12 +429,17 @@ setInterval(() => {
 }, CONFIG.ATUALIZAR_A_CADA_MS);
 
 /* ---------- abertura / encerramento ----------
-   Três estados independentes: inscrições abertas?, tentativa pendente?, inscrição já confirmada?
-   Uma confirmação já exibida nunca é escondida. Com tentativa pendente, o formulário continua
-   disponível para recuperar o número mesmo depois do encerramento. */
-function atualizarAbertura(aberto, msg) {
+   Estado do servidor (ABERTO / ENCERRADO / INDISPONIVEL), tentativa pendente? e inscrição já recebida?
+   Um comprovante já exibido nunca é escondido. Com tentativa pendente, o formulário continua
+   disponível para recuperar o número mesmo com as inscrições encerradas ou suspensas. */
+function atualizarAbertura(novoEstado, msg) {
+  estado = novoEstado;
+  const aberto = estado === "ABERTO";
   inscricoesAbertas = aberto;
-  $("closedMsg").textContent = msg || "O período de inscrições terminou. Obrigado pelo interesse!";
+  const indisponivel = estado === "INDISPONIVEL";
+  $("closedTitle").textContent = indisponivel ? "Inscrições indisponíveis no momento" : "Inscrições encerradas";
+  $("closedMsg").textContent = msg || (indisponivel ? MSG_INDISPONIVEL : MSG_ENCERRADO);
+  $("retryGet").hidden = !indisponivel;
   if (!$("success").hidden) {
     $("again").hidden = !aberto;
     $("formArea").hidden = true;
@@ -620,15 +633,15 @@ $("form").addEventListener("submit", async (e) => {
 
     if (res.vagas && typeof res.aberto === "boolean") consultaId++; // resposta mais nova que GETs pendentes
     if (res.vagas) renderCats(res.vagas);
-    if (typeof res.aberto === "boolean") inscricoesAbertas = res.aberto;
+    if (typeof res.aberto === "boolean") { estado = res.aberto ? "ABERTO" : "ENCERRADO"; inscricoesAbertas = res.aberto; }
 
     const valido = res.ok === true && res.categoria === nasc.ano &&
       typeof res.protocolo === "string" && new RegExp(`^${nasc.ano}-\\d{3,}$`).test(res.protocolo);
 
     if (!valido) {
-      // o servidor respondeu e nada foi gravado com este ID: a tentativa termina (exceto "tente de novo")
-      if (res.ok === false && typeof res.code === "string" && !CODIGOS_REPETIR.includes(res.code)) gravarPendente(null);
-      if (res.code === "ENCERRADO") { inscricoesAbertas = false; $("closedMsg").textContent = res.error || "As inscrições estão encerradas."; return; }
+      // só os códigos definitivos garantem que nada foi gravado com este ID: aí a tentativa termina
+      if (res.ok === false && CODIGOS_DEFINITIVOS.includes(res.code)) gravarPendente(null);
+      if (res.code === "ENCERRADO") { estado = "ENCERRADO"; inscricoesAbertas = false; return; }
       throw new Error(res.error || "Não foi possível confirmar a inscrição. Toque em Autorizar e confirmar de novo.");
     }
 
@@ -645,7 +658,7 @@ $("form").addEventListener("submit", async (e) => {
     enviando = false;
     bloquearFormulario(false);
     if (mostrarPend) { $("pendBox").hidden = false; $("pendBox").scrollIntoView({ block: "center" }); }
-    if (!sucesso) atualizarAbertura(inscricoesAbertas, inscricoesAbertas ? undefined : $("closedMsg").textContent);
+    if (!sucesso) atualizarAbertura(estado);
   }
 });
 
@@ -654,6 +667,8 @@ $("copyProto").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(txt); $("copyProto").textContent = "Número copiado ✓"; }
   catch (e) { $("copyProto").textContent = "Anote: " + txt; }
 });
+
+$("retryGet").addEventListener("click", () => { $("retryGet").hidden = true; loadVagas(); });
 
 $("again").addEventListener("click", () => {
   if (!inscricoesAbertas) { $("again").hidden = true; return; }
@@ -669,10 +684,7 @@ $("again").addEventListener("click", () => {
 /* ---------- início ---------- */
 irPara(1, false);
 if (!CONFIG.SCRIPT_URL) {
-  inscricoesAbertas = false;
-  $("formArea").hidden = true;
-  $("closed").hidden = false;
-  $("closedMsg").textContent = "As inscrições estão temporariamente indisponíveis.";
+  atualizarAbertura("INDISPONIVEL");
 } else {
   $("formFields").disabled = false;
   renderCats(undefined);
